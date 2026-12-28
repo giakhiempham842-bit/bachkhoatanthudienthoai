@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Supabase client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <script>
         tailwind.config = {
@@ -78,6 +80,76 @@
         .animate-card {
             animation: fadeInScale 0.35s ease-out forwards;
         }
+
+        @keyframes fanRotate { to { transform: rotate(360deg); } }
+        .fan-rotor { animation: fanRotate 1s linear infinite; transform-origin: center; }
+        .fan-paused { animation-play-state: paused; }
+        .cooling-card { background: radial-gradient(circle at 85% 5%, rgba(59,130,246,.16), transparent 34%), linear-gradient(145deg, rgba(15,23,42,.98), rgba(9,9,11,.98)); }
+        .cooling-glow { box-shadow: 0 0 32px rgba(59,130,246,.12); }
+        .meter-track { background: rgba(148,163,184,.16); }
+        .cooling-lab-shell {
+            background:
+                radial-gradient(circle at 12% 0%, rgba(34,211,238,.14), transparent 28%),
+                radial-gradient(circle at 92% 8%, rgba(99,102,241,.18), transparent 30%),
+                linear-gradient(135deg, #070b16 0%, #0b1222 48%, #101827 100%);
+            border: 1px solid rgba(103,232,249,.18);
+            box-shadow: 0 24px 70px rgba(2,8,23,.28), inset 0 1px 0 rgba(255,255,255,.05);
+        }
+        .cooling-panel {
+            background: linear-gradient(155deg, rgba(15,23,42,.96), rgba(8,13,25,.98));
+            border: 1px solid rgba(148,163,184,.15);
+            box-shadow: 0 18px 45px rgba(2,8,23,.18), inset 0 1px 0 rgba(255,255,255,.035);
+        }
+        .cooling-stage {
+            background:
+                radial-gradient(ellipse at 50% 48%, rgba(6,182,212,.13), transparent 42%),
+                linear-gradient(180deg, #081321, #050914);
+            border: 1px solid rgba(34,211,238,.18);
+        }
+        .cooling-phone {
+            background: linear-gradient(145deg, #334155 0%, #111827 22%, #020617 75%, #1e293b 100%);
+            box-shadow: 0 25px 50px rgba(0,0,0,.55), inset 1px 1px 1px rgba(255,255,255,.28), inset -2px -2px 5px rgba(0,0,0,.8);
+        }
+        .cooling-phone-screen {
+            background:
+                radial-gradient(circle at 50% 45%, rgba(34,211,238,.12), transparent 35%),
+                linear-gradient(145deg, #0f172a, #020617);
+            border: 1px solid rgba(148,163,184,.2);
+        }
+        .cooling-fan-halo { box-shadow: 0 0 0 8px rgba(34,211,238,.035), 0 0 35px rgba(34,211,238,.2), inset 0 0 22px rgba(34,211,238,.12); }
+        .cooling-fan-blade {
+            position: absolute; left: 50%; top: 50%; width: 17px; height: 43px;
+            transform-origin: 50% 5%; border-radius: 85% 18% 70% 18%;
+            background: linear-gradient(145deg, rgba(165,243,252,.98), rgba(6,182,212,.62) 55%, rgba(30,64,175,.25));
+            box-shadow: inset 1px 1px 3px rgba(255,255,255,.35), 0 0 8px rgba(34,211,238,.16);
+        }
+        .cooling-airflow {
+            position: absolute; height: 2px; width: 44px; border-radius: 99px;
+            background: linear-gradient(90deg, transparent, rgba(103,232,249,.95), transparent);
+            filter: drop-shadow(0 0 5px rgba(34,211,238,.8));
+            animation: airflow 1.7s ease-in-out infinite;
+        }
+        @keyframes airflow {
+            0% { transform: translateX(-12px) scaleX(.55); opacity: 0; }
+            35% { opacity: .9; }
+            100% { transform: translateX(28px) scaleX(1.2); opacity: 0; }
+        }
+        .cooling-stat {
+            background: linear-gradient(145deg, rgba(30,41,59,.72), rgba(15,23,42,.82));
+            border: 1px solid rgba(148,163,184,.13);
+        }
+        .cooling-control {
+            background: rgba(15,23,42,.72);
+            border: 1px solid rgba(148,163,184,.16);
+        }
+        .cooling-range { accent-color: #22d3ee; }
+        .cooling-action { transition: transform .18s ease, filter .18s ease, background .18s ease; }
+        .cooling-action:hover { transform: translateY(-2px); filter: brightness(1.12); }
+        .cooling-action:active { transform: translateY(0) scale(.98); }
+        @media (prefers-reduced-motion: reduce) {
+            .animate-card, .fan-rotor, .live-dot::before, .cooling-airflow { animation: none !important; }
+            .cooling-action { transition: none !important; }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-obsidian-950 dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-brand-500 selection:text-white pb-20 md:pb-0">
@@ -139,10 +211,16 @@
                 <button onclick="switchMainTab('stores')" id="nav-stores" class="tab-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:text-brand-500">
                     <i class="fa-solid fa-store mr-1.5 text-amber-500"></i>Nơi Bán Uy Tín
                 </button>
+                <button onclick="switchMainTab('cooling')" id="nav-cooling" class="tab-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:text-brand-500">
+                    <i class="fa-solid fa-fan mr-1.5 text-cyan-400"></i>Mô phỏng tản nhiệt
+                </button>
             </nav>
 
             <!-- Các Nút Công Cụ Bên Phải -->
             <div class="flex items-center gap-2">
+                <button onclick="openAccountModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                    <i class="fa-solid fa-user-circle text-brand-500"></i><span id="accountButtonText" class="hidden sm:inline">Tài khoản</span>
+                </button>
                 <!-- Nút Đóng Góp Thiết Bị Mới -->
                 <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shadow-sm shadow-brand-600/20 transition cursor-pointer">
                     <i class="fa-solid fa-plus"></i>
@@ -174,13 +252,16 @@
             <button onclick="switchMainTab('stores')" id="nav-md-stores" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300">
                 <i class="fa-solid fa-store mr-1 text-amber-500"></i> Nơi Bán Uy Tín
             </button>
+            <button onclick="switchMainTab('cooling')" id="nav-md-cooling" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300">
+                <i class="fa-solid fa-fan mr-1 text-cyan-400"></i> Tản nhiệt
+            </button>
         </div>
     </header>
 
     <!-- ===================================================================== -->
     <!-- THANH ĐIỀU HƯỚNG DƯỚI CÙNG CHO ĐIỆN THOẠI (MOBILE BOTTOM TAB BAR) -->
     <!-- ===================================================================== -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 glass-header bg-white/95 dark:bg-obsidian-900/95 border-t border-slate-200 dark:border-slate-800 grid grid-cols-3 py-1.5 px-2 shadow-2xl">
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 glass-header bg-white/95 dark:bg-obsidian-900/95 border-t border-slate-200 dark:border-slate-800 grid grid-cols-4 py-1.5 px-2 shadow-2xl">
         <button onclick="switchMainTab('catalog')" id="mob-tab-catalog" class="flex flex-col items-center justify-center py-1 rounded-xl text-brand-600 dark:text-brand-400 font-bold">
             <i class="fa-solid fa-book-open text-base mb-0.5"></i>
             <span class="text-[10px]">Tàng Thư</span>
@@ -192,6 +273,10 @@
         <button onclick="switchMainTab('stores')" id="mob-tab-stores" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 dark:text-slate-400 font-medium">
             <i class="fa-solid fa-store text-base mb-0.5"></i>
             <span class="text-[10px]">Nơi Bán Uy Tín</span>
+        </button>
+        <button onclick="switchMainTab('cooling')" id="mob-tab-cooling" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 dark:text-slate-400 font-medium">
+            <i class="fa-solid fa-fan text-base mb-0.5"></i>
+            <span class="text-[10px]">Tản nhiệt</span>
         </button>
     </nav>
 
@@ -517,7 +602,139 @@
         </div>
 
         <!-- ================================================================= -->
-        <!-- TAB 3: DANH SÁCH NƠI BÁN MÁY UY TÍN TẠI KHU VỰC & TOÀN QUỐC -->
+        <!-- TAB 3: MÔ PHỎNG HỆ THỐNG TẢN NHIỆT CHỦ ĐỘNG -->
+        <div id="section-cooling" class="hidden space-y-5">
+            <section class="cooling-lab-shell text-white rounded-[2rem] p-5 sm:p-7 lg:p-8 overflow-hidden relative">
+                <div class="absolute -right-20 -top-24 w-80 h-80 rounded-full bg-cyan-400/10 blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-24 -bottom-32 w-80 h-80 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none"></div>
+                <div class="relative flex flex-col xl:flex-row xl:items-end justify-between gap-5">
+                    <div class="max-w-3xl">
+                        <div class="flex flex-wrap items-center gap-2 mb-4">
+                            <span class="inline-flex items-center gap-2 rounded-full bg-cyan-300/10 border border-cyan-200/20 px-3 py-1.5 text-[10px] font-extrabold tracking-[.18em] text-cyan-200"><i class="fa-solid fa-fan"></i> PHONE COOLING LAB</span>
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/5 border border-white/10 px-3 py-1.5 text-[10px] font-bold tracking-wider text-slate-300"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> SANDBOX SIMULATION</span>
+                        </div>
+                        <h2 class="text-3xl sm:text-4xl font-black tracking-tight leading-tight">Cooling <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-400 to-indigo-300">Control Center</span></h2>
+                        <p class="text-sm sm:text-base text-slate-300/80 mt-3 max-w-2xl leading-relaxed">Quan sát luồng khí, tốc độ quạt và phản ứng nhiệt của CPU/GPU trong một buồng tản nhiệt gaming mô phỏng.</p>
+                    </div>
+                    <div class="rounded-2xl border border-amber-300/15 bg-amber-300/[.06] px-4 py-3 max-w-sm">
+                        <div class="flex items-center gap-2 text-amber-200 text-[10px] font-extrabold tracking-[.16em]"><i class="fa-solid fa-circle-info"></i> LƯU Ý DỮ LIỆU</div>
+                        <p class="text-[11px] text-slate-300/75 leading-relaxed mt-1.5">Nhiệt độ và RPM là số liệu giả lập để minh họa, không phải phép đo phần cứng thật.</p>
+                    </div>
+                </div>
+                <div class="relative grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-7">
+                    <div class="rounded-2xl bg-white/[.045] border border-white/[.08] p-3"><p class="text-[9px] text-slate-400 tracking-widest font-bold">PROFILE</p><p class="text-sm font-extrabold mt-1">GAMING</p></div>
+                    <div class="rounded-2xl bg-white/[.045] border border-white/[.08] p-3"><p class="text-[9px] text-slate-400 tracking-widest font-bold">COOLING</p><p class="text-sm font-extrabold mt-1 text-cyan-300">ACTIVE FAN</p></div>
+                    <div class="rounded-2xl bg-white/[.045] border border-white/[.08] p-3"><p class="text-[9px] text-slate-400 tracking-widest font-bold">TELEMETRY</p><p class="text-sm font-extrabold mt-1">SIMULATED</p></div>
+                    <div class="rounded-2xl bg-white/[.045] border border-white/[.08] p-3"><p class="text-[9px] text-slate-400 tracking-widest font-bold">ENGINE</p><p class="text-sm font-extrabold mt-1 text-emerald-300">READY</p></div>
+                </div>
+            </section>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+                <section class="cooling-panel xl:col-span-8 rounded-[1.75rem] p-4 sm:p-6 text-white">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+                        <div>
+                            <div class="flex items-center gap-2 text-cyan-300 text-[10px] font-extrabold tracking-[.18em]"><i class="fa-solid fa-microchip"></i> HARDWARE VISUALIZER</div>
+                            <h3 class="font-extrabold text-xl mt-1">Buồng tản nhiệt</h3>
+                            <p class="text-xs text-slate-400 mt-1">Mô hình minh họa cấu trúc làm mát chủ động.</p>
+                        </div>
+                        <select id="coolingModel" onchange="changeCoolingModel()" class="w-full md:w-auto max-w-full text-xs font-bold rounded-xl border border-slate-600/70 bg-slate-900 text-slate-100 px-3 py-3 outline-none focus:ring-2 focus:ring-cyan-400/50">
+                            <option value="redmagic10">RedMagic 10 Pro • Quạt tích hợp</option>
+                            <option value="redmagic9">RedMagic 9 Pro • Quạt tích hợp</option>
+                            <option value="rog9">ROG Phone 9 Pro • AeroActive Cooler X Pro</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-[1.05fr_.95fr] gap-4">
+                        <div class="cooling-stage relative min-h-[340px] rounded-3xl overflow-hidden flex items-center justify-center">
+                            <div class="absolute inset-0 opacity-50" style="background-image:linear-gradient(rgba(34,211,238,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.07) 1px,transparent 1px);background-size:28px 28px"></div>
+                            <div class="absolute inset-x-8 top-1/2 h-px bg-gradient-to-r from-transparent via-cyan-300/30 to-transparent"></div>
+                            <div class="absolute left-4 top-4 text-[9px] font-mono tracking-[.18em] text-cyan-200/65">THERMAL CHAMBER / 01</div>
+                            <div class="absolute right-4 top-4 flex items-center gap-1.5 text-[9px] font-mono text-slate-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> SYSTEM ONLINE</div>
+                            <div class="absolute left-5 top-[38%] space-y-3 opacity-80">
+                                <span class="cooling-airflow block"></span><span class="cooling-airflow block" style="animation-delay:.5s"></span><span class="cooling-airflow block" style="animation-delay:1s"></span>
+                            </div>
+                            <div class="absolute right-5 top-[55%] space-y-3 opacity-70 rotate-180">
+                                <span class="cooling-airflow block"></span><span class="cooling-airflow block" style="animation-delay:.6s"></span>
+                            </div>
+                            <div class="cooling-phone relative w-[142px] h-[270px] rounded-[2.25rem] p-[7px] rotate-[-7deg]">
+                                <div class="cooling-phone-screen relative w-full h-full rounded-[1.85rem] overflow-hidden flex flex-col items-center justify-center">
+                                    <div class="absolute top-2.5 w-14 h-1.5 rounded-full bg-slate-700"></div>
+                                    <div class="absolute inset-x-3 top-10 h-px bg-gradient-to-r from-transparent via-cyan-300/40 to-transparent"></div>
+                                    <div class="absolute top-14 text-[8px] tracking-[.2em] font-bold text-slate-500">THERMAL CORE</div>
+                                    <div class="relative w-28 h-28 rounded-full border border-cyan-300/30 bg-cyan-300/[.04] flex items-center justify-center cooling-fan-halo mt-3">
+                                        <div class="absolute inset-2 rounded-full border border-dashed border-cyan-300/20"></div>
+                                        <div id="coolingFanRotor" class="fan-rotor relative w-[76px] h-[76px] rounded-full border border-cyan-200/40 bg-slate-950/80">
+                                            <span class="cooling-fan-blade" style="transform:translate(-50%,-5%) rotate(0deg)"></span>
+                                            <span class="cooling-fan-blade" style="transform:translate(-50%,-5%) rotate(90deg)"></span>
+                                            <span class="cooling-fan-blade" style="transform:translate(-50%,-5%) rotate(180deg)"></span>
+                                            <span class="cooling-fan-blade" style="transform:translate(-50%,-5%) rotate(270deg)"></span>
+                                            <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-gradient-to-br from-cyan-100 to-blue-600 border border-cyan-100/70 shadow-[0_0_14px_rgba(34,211,238,.7)]"></span>
+                                        </div>
+                                    </div>
+                                    <div class="mt-5 text-[8px] font-mono tracking-[.22em] text-cyan-200">ACTIVE AIR INTAKE</div>
+                                    <div class="mt-2 flex gap-1"><span class="w-5 h-1 rounded-full bg-cyan-300/70"></span><span class="w-5 h-1 rounded-full bg-cyan-300/40"></span><span class="w-5 h-1 rounded-full bg-cyan-300/20"></span></div>
+                                    <div class="absolute bottom-4 text-[7px] font-mono text-slate-600">COOLING SYSTEM</div>
+                                </div>
+                            </div>
+                            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2 text-[9px] font-mono text-slate-400">
+                                <span id="coolingFanState" class="text-cyan-200">FAN: IDLE</span>
+                                <span>VC CHAMBER • AIRFLOW PATH</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-3">
+                            <div class="cooling-control rounded-2xl p-4">
+                                <div class="flex items-center justify-between gap-3 mb-3"><label for="coolingLoad" class="text-xs font-bold text-slate-200"><i class="fa-solid fa-gauge-high text-indigo-300 mr-1.5"></i> Tải CPU / GPU</label><strong id="coolingLoadValue" class="font-mono text-sm text-indigo-300">65%</strong></div>
+                                <input id="coolingLoad" type="range" min="5" max="100" value="65" class="cooling-range w-full" oninput="updateCoolingControls()">
+                                <div class="flex justify-between text-[9px] text-slate-500 mt-2"><span>IDLE</span><span>GAMING</span><span>MAX LOAD</span></div>
+                            </div>
+                            <div class="cooling-control rounded-2xl p-4">
+                                <div class="flex items-center justify-between gap-3 mb-3"><label for="coolingFanSpeed" class="text-xs font-bold text-slate-200"><i class="fa-solid fa-fan text-cyan-300 mr-1.5"></i> Tốc độ quạt</label><strong id="coolingFanValue" class="font-mono text-sm text-cyan-300">65%</strong></div>
+                                <input id="coolingFanSpeed" type="range" min="0" max="100" value="65" class="cooling-range w-full" oninput="updateCoolingControls()">
+                                <div class="flex justify-between text-[9px] text-slate-500 mt-2"><span>0%</span><span>50%</span><span>100%</span></div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="startCoolingSimulation()" class="cooling-action rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white text-xs font-extrabold py-3 shadow-lg shadow-emerald-950/30"><i class="fa-solid fa-play mr-1"></i>Chạy</button>
+                                <button onclick="pauseCoolingSimulation()" class="cooling-action rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-extrabold py-3"><i class="fa-solid fa-pause mr-1"></i>Dừng</button>
+                                <button onclick="resetCoolingSimulation()" class="cooling-action rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs font-extrabold py-3"><i class="fa-solid fa-rotate-left mr-1"></i>Reset</button>
+                            </div>
+                            <div class="rounded-2xl bg-cyan-300/[.055] border border-cyan-200/10 p-4">
+                                <div class="text-[9px] tracking-[.16em] font-extrabold text-cyan-200">COOLING PROFILE</div>
+                                <p id="coolingModelDescription" class="text-xs text-slate-300 leading-relaxed mt-2">Quạt tích hợp được mô phỏng bằng mức làm mát có thể điều chỉnh.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="cooling-panel xl:col-span-4 rounded-[1.75rem] p-4 sm:p-6 text-white">
+                    <div class="flex items-center justify-between gap-3 mb-5">
+                        <div><div class="text-[10px] font-extrabold tracking-[.18em] text-cyan-300">LIVE TELEMETRY</div><h3 class="font-extrabold text-xl mt-1">Thông số nhiệt</h3></div>
+                        <div class="w-10 h-10 rounded-xl bg-cyan-300/10 border border-cyan-200/15 flex items-center justify-center text-cyan-300"><i class="fa-solid fa-wave-square"></i></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="cooling-stat rounded-2xl p-3.5"><div class="flex items-center gap-2 text-[9px] font-bold tracking-widest text-slate-400"><span class="w-2 h-2 rounded-full bg-indigo-400"></span> CPU</div><p id="coolingCpuTemp" class="text-2xl sm:text-3xl font-black font-mono tracking-tight mt-2">34.0°C</p><p class="text-[9px] text-slate-500 mt-1">PROCESSOR</p></div>
+                        <div class="cooling-stat rounded-2xl p-3.5"><div class="flex items-center gap-2 text-[9px] font-bold tracking-widest text-slate-400"><span class="w-2 h-2 rounded-full bg-cyan-400"></span> GPU</div><p id="coolingGpuTemp" class="text-2xl sm:text-3xl font-black font-mono tracking-tight mt-2">32.0°C</p><p class="text-[9px] text-slate-500 mt-1">GRAPHICS</p></div>
+                        <div class="cooling-stat rounded-2xl p-3.5"><div class="flex items-center gap-2 text-[9px] font-bold tracking-widest text-slate-400"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> FAN SPEED</div><p id="coolingRpm" class="text-lg sm:text-xl font-black font-mono mt-2">0 RPM</p><p class="text-[9px] text-slate-500 mt-1">ROTATION</p></div>
+                        <div class="cooling-stat rounded-2xl p-3.5"><div class="flex items-center gap-2 text-[9px] font-bold tracking-widest text-slate-400"><span class="w-2 h-2 rounded-full bg-amber-400"></span> STATUS</div><p id="coolingStatus" class="text-xs sm:text-sm font-extrabold mt-3 text-emerald-300">Chờ chạy</p><p class="text-[9px] text-slate-500 mt-1">THERMAL STATE</p></div>
+                    </div>
+                    <div class="mt-6 space-y-5">
+                        <div>
+                            <div class="flex items-center justify-between text-xs mb-2"><span class="font-bold text-slate-300">CPU temperature</span><span id="coolingCpuLabel" class="font-mono text-indigo-300">34°C</span></div>
+                            <div class="h-2.5 rounded-full bg-slate-800 overflow-hidden border border-white/5"><div id="coolingCpuBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-500" style="width:34%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between text-xs mb-2"><span class="font-bold text-slate-300">GPU temperature</span><span id="coolingGpuLabel" class="font-mono text-cyan-300">32°C</span></div>
+                            <div class="h-2.5 rounded-full bg-slate-800 overflow-hidden border border-white/5"><div id="coolingGpuBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-500" style="width:32%"></div></div>
+                        </div>
+                    </div>
+                    <div class="mt-6 rounded-2xl border border-white/[.07] bg-white/[.035] p-3.5">
+                        <div class="flex items-center gap-2 text-[10px] font-extrabold tracking-widest text-slate-400"><i class="fa-solid fa-shield-halved text-emerald-300"></i> THERMAL MONITOR</div>
+                        <p class="text-[10px] text-slate-400 leading-relaxed mt-2">Biểu đồ thanh thể hiện mức nhiệt tương đối trong mô hình. Kết quả không đại diện cho nhiệt độ thực của một mẫu máy cụ thể.</p>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- TAB 4: DANH SÁCH NƠI BÁN MÁY UY TÍN TẠI KHU VỰC & TOÀN QUỐC -->
         <!-- ================================================================= -->
         <div id="section-stores" class="hidden space-y-6">
             <div class="bg-white dark:bg-obsidian-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
@@ -648,6 +865,38 @@
     </div>
 
     <!-- ===================================================================== -->
+    <!-- MODAL TÀI KHOẢN & QUẢN TRỊ SUPABASE -->
+    <!-- ===================================================================== -->
+    <div id="accountModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 shadow-2xl">
+            <div class="sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-white/95 dark:bg-obsidian-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+                <div><h3 class="font-extrabold text-lg">Tài khoản cộng đồng</h3><p id="accountStatusText" class="text-xs text-slate-500 mt-0.5">Đăng nhập để gửi đóng góp và đồng bộ dữ liệu.</p></div>
+                <button onclick="closeAccountModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-obsidian-800"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-5 space-y-5">
+                <div id="authFormPanel" class="space-y-3">
+                    <div id="authFieldsPanel" class="space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label id="authNameWrap" class="text-xs font-semibold">Tên hiển thị<input id="authDisplayName" type="text" autocomplete="nickname" placeholder="Tên của bạn" class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-obsidian-800 px-3 py-2.5"></label>
+                            <label class="text-xs font-semibold">Email<input id="authEmail" type="email" autocomplete="email" placeholder="email@example.com" class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-obsidian-800 px-3 py-2.5"></label>
+                        </div>
+                        <label class="block text-xs font-semibold">Mật khẩu<input id="authPassword" type="password" autocomplete="current-password" placeholder="Ít nhất 6 ký tự" class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-obsidian-800 px-3 py-2.5"></label>
+                        <div class="flex flex-wrap gap-2"><button id="authSubmitBtn" onclick="submitAuth()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold">Đăng nhập</button><button id="authModeBtn" onclick="toggleAuthMode()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 text-xs font-bold">Tạo tài khoản mới</button></div>
+                    </div>
+                    <button id="signOutBtn" onclick="signOutUser()" class="hidden px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Đăng xuất</button>
+                    <p id="authFeedback" class="text-xs text-slate-500" aria-live="polite"></p>
+                </div>
+                <section id="adminPanel" class="hidden border-t border-slate-200 dark:border-slate-800 pt-5 space-y-4">
+                    <div class="flex items-center justify-between"><div><h4 class="font-extrabold">Bảng quản trị</h4><p class="text-xs text-slate-500">Duyệt đóng góp và quản lý vai trò.</p></div><span class="text-[10px] px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-500 font-bold">ADMIN</span></div>
+                    <div><div class="flex items-center justify-between mb-2"><h5 class="text-sm font-bold">Đóng góp chờ duyệt</h5><button onclick="refreshAdminPanel()" class="text-xs text-brand-500 font-bold">Làm mới</button></div><div id="adminSubmissionList" class="space-y-2 text-xs"><p class="text-slate-500">Chưa tải dữ liệu.</p></div></div>
+                    <div class="border-t border-slate-200 dark:border-slate-800 pt-4"><h5 class="text-sm font-bold mb-2">Quản lý vai trò người dùng</h5><div id="adminUsersList" class="space-y-2 text-xs"><p class="text-slate-500">Chưa tải dữ liệu.</p></div></div>
+                </section>
+                <p class="text-[10px] text-slate-500 leading-relaxed">Không gửi mật khẩu hoặc khóa bí mật Supabase cho bất kỳ ai. Trang chỉ sử dụng Publishable key ở phía trình duyệt; quyền truy cập được kiểm soát bằng Supabase Auth và RLS.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- MODAL 3: THÊM ĐIỆN THOẠI MỚI -->
     <!-- ===================================================================== -->
     <div id="addPhoneModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-sm">
@@ -713,6 +962,11 @@
                     <input type="url" name="realImageUrl" placeholder="https://example.com/phone-photo.jpg" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700">
                 </div>
                 <div>
+                    <label class="block font-semibold mb-1">Hoặc tải ảnh từ thiết bị (tùy chọn)</label>
+                    <input type="file" name="imageFile" accept="image/png,image/jpeg,image/webp" class="w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-brand-600 file:px-3 file:py-2 file:text-white">
+                    <p class="text-[10px] text-slate-500 mt-1">Ảnh sẽ được đưa lên Storage nếu Supabase đã cấu hình và bạn đã đăng nhập.</p>
+                </div>
+                <div>
                     <label class="block font-semibold mb-1">Ưu điểm nổi bật (cách nhau bằng dấu phẩy) *</label>
                     <input type="text" name="pros" required placeholder="Hiệu năng mạnh mẽ, Màn hình đẹp, Sạc nhanh" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700">
                 </div>
@@ -735,6 +989,25 @@
     <!-- JAVASCRIPT: DỮ LIỆU ĐÃ HIỆU ĐÍNH CHUẨN XÁC 100% & LOGIC ỨNG DỤNG -->
     <!-- ===================================================================== -->
     <script>
+        // DÁN API URL VÀ PUBLISHABLE KEY CỦA SUPABASE VÀO HAI DÒNG DƯỚI.
+        // Tuyệt đối không dùng Secret key / service_role key trong website.
+        const SUPABASE_URL = "PASTE_SUPABASE_API_URL_HERE";
+        const SUPABASE_PUBLISHABLE_KEY = "PASTE_SUPABASE_PUBLISHABLE_KEY_HERE";
+        let supabaseClient = null;
+        let currentUser = null;
+        let currentProfile = null;
+        let authMode = "login";
+        let coolingTimer = null;
+        let coolingRunning = false;
+        let coolingCpu = 34;
+        let coolingGpu = 32;
+        let coolingModelKey = "redmagic10";
+        const COOLING_MODELS = {
+            redmagic10: { label: "RedMagic 10 Pro • quạt tích hợp", efficiency: 1.0, description: "Mô hình minh họa cho hệ thống quạt chủ động tích hợp trong thân máy." },
+            redmagic9: { label: "RedMagic 9 Pro • quạt tích hợp", efficiency: 0.92, description: "Mô hình minh họa với hiệu quả làm mát được đặt thấp hơn một chút để so sánh." },
+            rog9: { label: "ROG Phone 9 Pro • AeroActive Cooler X Pro", efficiency: 1.12, description: "Mô hình minh họa cho phụ kiện quạt làm mát gắn ngoài; không phải quạt tích hợp trong máy." }
+        };
+
         /**
          * CƠ SỞ DỮ LIỆU ĐIỆN THOẠI ĐÃ HIỆU ĐÍNH CHÍNH XÁC THEO HÃNG (2025 - 2026)
          */
@@ -1832,15 +2105,17 @@
         // =========================================================================
         // KHỞI TẠO ỨNG DỤNG
         // =========================================================================
-        window.addEventListener("DOMContentLoaded", () => {
+        window.addEventListener("DOMContentLoaded", async () => {
             initTheme();
-            loadPhonesFromStorage();
+            await initSupabase();
+            await loadPhonesFromStorage();
             renderBrandFilters();
             applyFilters();
             renderStoresList();
             startRealtimeClock();
             initLiveFeed();
             initHardwareDiagnosticsInfo();
+            updateCoolingUI();
         });
 
         function initTheme() {
@@ -1871,7 +2146,7 @@
         }
 
         function switchMainTab(tabName) {
-            const sections = ["catalog", "diagnostics", "stores"];
+            const sections = ["catalog", "diagnostics", "stores", "cooling"];
             sections.forEach(sec => {
                 const el = document.getElementById(`section-${sec}`);
                 if (el) el.classList.toggle("hidden", sec !== tabName);
@@ -1903,15 +2178,42 @@
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
-        function loadPhonesFromStorage() {
+        async function loadPhonesFromStorage() {
+            let customPhones = [];
             try {
-                const customPhones = JSON.parse(localStorage.getItem("encyclopedia_custom_phones_v3") || "[]");
+                customPhones = JSON.parse(localStorage.getItem("encyclopedia_custom_phones_v3") || "[]");
                 customRealImages = JSON.parse(localStorage.getItem("encyclopedia_real_images_v3") || "{}");
-                phonesData = [...customPhones, ...INITIAL_PHONES];
-            } catch (e) {
-                phonesData = [...INITIAL_PHONES];
+            } catch (e) { customPhones = []; customRealImages = {}; }
+
+            let cloudPhones = [];
+            if (supabaseClient) {
+                const { data, error } = await supabaseClient.from("phones").select("*").order("created_at", { ascending: false });
+                if (!error && Array.isArray(data)) cloudPhones = data.map(mapSupabasePhoneRow);
+                else if (error) console.warn("Không tải được phones từ Supabase:", error.message);
             }
-            document.getElementById("statTotalDevices").textContent = phonesData.length;
+            const cloudIds = new Set(cloudPhones.map(p => String(p.id)));
+            const localOnly = customPhones.filter(p => !cloudIds.has(String(p.id)));
+            phonesData = [...cloudPhones, ...localOnly, ...INITIAL_PHONES];
+            const stat = document.getElementById("statTotalDevices");
+            if (stat) stat.textContent = phonesData.length;
+        }
+
+        function mapSupabasePhoneRow(row) {
+            const payload = row.specs && typeof row.specs === "object" ? row.specs : {};
+            const nested = payload.specs && typeof payload.specs === "object" ? payload.specs : payload;
+            const defaults = { displaySize: "Đang cập nhật", displayRes: "Đang cập nhật", displayTech: "Đang cập nhật", chip: "Đang cập nhật", ramRom: "Đang cập nhật", os: "Đang cập nhật", camMain: "Đang cập nhật", camTele: "Đang cập nhật", camUltra: "Đang cập nhật", camSelfie: "Đang cập nhật", video: "Đang cập nhật", battery: 0, batteryType: "Đang cập nhật", charging: "Đang cập nhật", dimensions: "Đang cập nhật", build: "Đang cập nhật", waterproof: "Đang cập nhật", connectivity: "Đang cập nhật", portsAudio: "Đang cập nhật" };
+            return {
+                id: row.id, name: row.model || payload.name || "Điện thoại mới", brand: row.brand || payload.brand || "Khác",
+                year: Number(payload.year) || (row.created_at ? new Date(row.created_at).getFullYear() : 2026),
+                releaseDate: payload.releaseDate || "Cộng đồng đóng góp", price: Number(payload.price) || 0,
+                priceChange: "Cộng đồng đóng góp", tags: Array.isArray(payload.tags) ? payload.tags : [],
+                cameraStyle: payload.cameraStyle || "xiaomi-square", frontStyle: payload.frontStyle || "punch-hole",
+                realImageUrl: row.image_url || payload.realImageUrl || null,
+                colors: Array.isArray(payload.colors) ? payload.colors : [{ name: "Đen", hex: "#18181b", accent: "#3b82f6" }],
+                antutu: Number(payload.antutu) || 0, specs: { ...defaults, ...nested },
+                scores: payload.scores || { performance: 0, camera: 0, battery: 0, display: 0, design: 0 },
+                idealFor: payload.idealFor || "Mẫu do cộng đồng đóng góp.", pros: Array.isArray(payload.pros) ? payload.pros : [], cons: Array.isArray(payload.cons) ? payload.cons : []
+            };
         }
 
         // =========================================================================
@@ -3029,74 +3331,226 @@
             modal.classList.remove("flex");
         }
 
-        function handleAddPhoneSubmit(e) {
+        async function handleAddPhoneSubmit(e) {
             e.preventDefault();
             const formData = new FormData(e.target);
             const brand = formData.get("brand");
-            const styleMap = {
-                Apple: "apple-pro", Samsung: "samsung-ultra", Xiaomi: "leica-circle",
-                OPPO: "hasselblad-ring", RedMagic: "rog-matrix", Realme: "xiaomi-square",
-                Sony: "sony-vertical", Nothing: "nothing-glyph", Google: "pixel-visor",
-                vivo: "leica-circle", OnePlus: "xiaomi-square"
-            };
+            const styleMap = { Apple: "apple-pro", Samsung: "samsung-ultra", Xiaomi: "leica-circle", OPPO: "hasselblad-ring", RedMagic: "rog-matrix", Realme: "xiaomi-square", Sony: "sony-vertical", Nothing: "nothing-glyph", Google: "pixel-visor", vivo: "leica-circle", OnePlus: "xiaomi-square" };
+            let realImageUrl = (formData.get("realImageUrl") || "").trim();
+            const imageFile = formData.get("imageFile");
 
-            const realImageUrl = (formData.get("realImageUrl") || "").trim();
+            if (supabaseClient && !currentUser) {
+                showToast("Hãy đăng nhập trước khi gửi đóng góp.", "warning");
+                openAccountModal();
+                return;
+            }
+
+            if (supabaseClient && imageFile && imageFile.size) {
+                const safeName = imageFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+                const storagePath = `${currentUser.id}/${Date.now()}-${safeName}`;
+                const { error: uploadError } = await supabaseClient.storage.from("phone-images").upload(storagePath, imageFile, { upsert: false, contentType: imageFile.type });
+                if (uploadError) { showToast(`Tải ảnh thất bại: ${uploadError.message}`, "warning"); return; }
+                const { data: publicData } = supabaseClient.storage.from("phone-images").getPublicUrl(storagePath);
+                realImageUrl = publicData.publicUrl;
+            }
 
             const newPhone = {
-                id: "custom-" + Date.now(),
-                name: formData.get("name").trim(),
-                brand: brand,
-                year: parseInt(formData.get("year")),
+                id: "custom-" + Date.now(), name: formData.get("name").trim(), brand, year: parseInt(formData.get("year")),
                 releaseDate: new Date().toLocaleDateString("vi-VN", { month: "2-digit", year: "numeric" }),
-                price: parseFloat(formData.get("price")),
-                priceChange: "Cộng đồng đóng góp",
-                tags: ["AI", "Camera"],
-                cameraStyle: styleMap[brand] || "xiaomi-square",
-                frontStyle: "punch-hole",
-                realImageUrl: realImageUrl || null,
-                colors: [
-                    { name: "Đen Titan", hex: "#18181b", accent: "#3b82f6" },
-                    { name: "Bạc Ánh Kim", hex: "#64748b", accent: "#e2e8f0" }
-                ],
+                price: parseFloat(formData.get("price")), priceChange: "Cộng đồng đóng góp", tags: ["AI", "Camera"],
+                cameraStyle: styleMap[brand] || "xiaomi-square", frontStyle: "punch-hole", realImageUrl: realImageUrl || null,
+                colors: [{ name: "Đen Titan", hex: "#18181b", accent: "#3b82f6" }, { name: "Bạc Ánh Kim", hex: "#64748b", accent: "#e2e8f0" }],
                 antutu: 2500000,
-                specs: {
-                    displaySize: formData.get("display"),
-                    displayRes: "Độ phân giải cao (FHD+ / 2K)",
-                    displayTech: "120Hz LTPO OLED",
-                    chip: formData.get("chip"),
-                    ramRom: "12GB / 256GB - 512GB UFS 4.0",
-                    os: "Hệ điều hành mới nhất 2026",
-                    camMain: formData.get("camera"),
-                    camTele: "Hỗ trợ zoom quang học / kỹ thuật số",
-                    camUltra: "Camera góc siêu rộng",
-                    camSelfie: "Camera trước độ phân giải cao",
-                    video: "4K 60fps HDR",
-                    battery: parseInt(formData.get("battery")),
-                    batteryType: "Pin Silicon-Carbon mật độ cao",
-                    charging: "Sạc nhanh tiêu chuẩn",
-                    dimensions: "Đang cập nhật",
-                    build: "Khung kim loại & Kính cường lực",
-                    waterproof: "IP68",
-                    connectivity: "5G, Wi-Fi 7, Bluetooth 6.0",
-                    portsAudio: "USB-C, Loa kép Stereo"
-                },
+                specs: { displaySize: formData.get("display"), displayRes: "Độ phân giải cao (FHD+ / 2K)", displayTech: "120Hz LTPO OLED", chip: formData.get("chip"), ramRom: "Đang cập nhật", os: "Đang cập nhật", camMain: formData.get("camera"), camTele: "Đang cập nhật", camUltra: "Đang cập nhật", camSelfie: "Đang cập nhật", video: "Đang cập nhật", battery: parseInt(formData.get("battery")), batteryType: "Đang cập nhật", charging: "Đang cập nhật", dimensions: "Đang cập nhật", build: "Đang cập nhật", waterproof: "Đang cập nhật", connectivity: "5G, Wi-Fi", portsAudio: "USB-C" },
                 scores: { performance: 9.1, camera: 9.0, battery: 9.2, display: 9.1, design: 9.1 },
                 idealFor: "Người dùng yêu thích thiết bị mới được đóng góp bởi cộng đồng Tàng Thư Smartphone.",
-                pros: formData.get("pros").split(",").map(s => s.trim()).filter(Boolean),
-                cons: formData.get("cons").split(",").map(s => s.trim()).filter(Boolean)
+                pros: formData.get("pros").split(",").map(v => v.trim()).filter(Boolean),
+                cons: formData.get("cons").split(",").map(v => v.trim()).filter(Boolean)
             };
 
-            const customPhones = JSON.parse(localStorage.getItem("encyclopedia_custom_phones_v3") || "[]");
-            customPhones.unshift(newPhone);
-            localStorage.setItem("encyclopedia_custom_phones_v3", JSON.stringify(customPhones));
+            if (supabaseClient) {
+                const { error } = await supabaseClient.from("phone_submissions").insert({
+                    submitted_by: currentUser.id, brand: newPhone.brand, model: newPhone.name,
+                    specs: newPhone, image_url: realImageUrl || null, status: "pending"
+                });
+                if (error) { showToast(`Gửi đóng góp thất bại: ${error.message}`, "warning"); return; }
+                addLiveFeedItem("CHỜ DUYỆT", "text-amber-400", `Đã nhận đóng góp "${newPhone.name}". Chờ quản trị viên kiểm duyệt.`);
+                showToast(`Đã gửi "${newPhone.name}" để quản trị viên duyệt.`, "success");
+            } else {
+                const customPhones = JSON.parse(localStorage.getItem("encyclopedia_custom_phones_v3") || "[]");
+                customPhones.unshift(newPhone);
+                localStorage.setItem("encyclopedia_custom_phones_v3", JSON.stringify(customPhones));
+                await loadPhonesFromStorage();
+                renderBrandFilters(); applyFilters();
+                showToast("Đã lưu trên thiết bị này. Cấu hình Supabase để đồng bộ toàn cầu.", "info");
+            }
 
-            loadPhonesFromStorage();
-            applyFilters();
-            addLiveFeedItem("ĐÓNG GÓP MỚI", "text-brand-400", `Người dùng vừa thêm "${newPhone.name}" (${newPhone.brand}) vào Bách Khoa Toàn Thư.`);
-            
-            e.target.reset();
-            closeAddModal();
-            showToast(`Đã thêm "${newPhone.name}" thành công!`, "success");
+            e.target.reset(); closeAddModal();
+        }
+
+        // =========================================================================
+        // SUPABASE AUTH, ĐỒNG BỘ DỮ LIỆU & ADMIN
+        // =========================================================================
+        async function initSupabase() {
+            const configured = SUPABASE_URL.startsWith("https://") && SUPABASE_PUBLISHABLE_KEY && !SUPABASE_PUBLISHABLE_KEY.startsWith("PASTE_");
+            if (!configured || !window.supabase?.createClient) {
+                console.info("Supabase chưa được cấu hình. Website chạy ở chế độ dữ liệu cục bộ.");
+                updateAccountButton(); return;
+            }
+            try {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+                const { data } = await supabaseClient.auth.getSession();
+                await applyAuthSession(data.session);
+                supabaseClient.auth.onAuthStateChange((_event, session) => {
+                    setTimeout(() => applyAuthSession(session), 0);
+                });
+            } catch (error) {
+                console.error("Supabase init error:", error);
+                showToast("Không thể kết nối Supabase. Kiểm tra API URL và Publishable key.", "warning");
+            }
+        }
+
+        async function applyAuthSession(session) {
+            currentUser = session?.user || null; currentProfile = null;
+            if (currentUser && supabaseClient) {
+                const { data } = await supabaseClient.from("profiles").select("id,display_name,role").eq("id", currentUser.id).maybeSingle();
+                currentProfile = data || { id: currentUser.id, display_name: currentUser.user_metadata?.display_name || currentUser.email, role: "user" };
+            }
+            updateAccountButton();
+            const status = document.getElementById("accountStatusText");
+            if (status) status.textContent = currentUser ? `Đã đăng nhập: ${currentProfile?.display_name || currentUser.email}` : "Đăng nhập để gửi đóng góp và đồng bộ dữ liệu.";
+            document.getElementById("signOutBtn")?.classList.toggle("hidden", !currentUser);
+            document.getElementById("authFieldsPanel")?.classList.toggle("hidden", !!currentUser);
+            document.getElementById("adminPanel")?.classList.toggle("hidden", currentProfile?.role !== "admin");
+            if (currentProfile?.role === "admin") refreshAdminPanel();
+        }
+
+        function updateAccountButton() {
+            const el = document.getElementById("accountButtonText");
+            if (el) el.textContent = currentUser ? (currentProfile?.display_name || "Tài khoản") : "Tài khoản";
+        }
+
+        function openAccountModal() {
+            const modal = document.getElementById("accountModal"); modal.classList.remove("hidden"); modal.classList.add("flex");
+            setAuthMode(authMode);
+        }
+        function closeAccountModal() { const modal = document.getElementById("accountModal"); modal.classList.add("hidden"); modal.classList.remove("flex"); }
+        function setAuthMode(mode) {
+            authMode = mode;
+            const register = mode === "register";
+            document.getElementById("authNameWrap")?.classList.toggle("hidden", !register);
+            document.getElementById("authSubmitBtn").textContent = register ? "Tạo tài khoản" : "Đăng nhập";
+            document.getElementById("authModeBtn").textContent = register ? "Đã có tài khoản? Đăng nhập" : "Tạo tài khoản mới";
+            document.getElementById("authFeedback").textContent = "";
+        }
+        function toggleAuthMode() { setAuthMode(authMode === "login" ? "register" : "login"); }
+
+        async function submitAuth() {
+            if (!supabaseClient) { document.getElementById("authFeedback").textContent = "Supabase chưa được cấu hình trong mã nguồn."; return; }
+            const email = document.getElementById("authEmail").value.trim();
+            const password = document.getElementById("authPassword").value;
+            const displayName = document.getElementById("authDisplayName").value.trim();
+            const feedback = document.getElementById("authFeedback");
+            if (!email || password.length < 6) { feedback.textContent = "Nhập email hợp lệ và mật khẩu tối thiểu 6 ký tự."; return; }
+            const button = document.getElementById("authSubmitBtn"); button.disabled = true;
+            let result;
+            if (authMode === "register") {
+                result = await supabaseClient.auth.signUp({ email, password, options: { data: { display_name: displayName || "Người dùng" } } });
+            } else { result = await supabaseClient.auth.signInWithPassword({ email, password }); }
+            button.disabled = false;
+            if (result.error) { feedback.textContent = result.error.message; return; }
+            feedback.textContent = authMode === "register" ? "Đã tạo tài khoản. Nếu dự án bật xác minh email, hãy kiểm tra hộp thư." : "Đăng nhập thành công.";
+            if (authMode === "login") await applyAuthSession(result.data.session);
+        }
+
+        async function signOutUser() {
+            if (!supabaseClient) return;
+            const { error } = await supabaseClient.auth.signOut();
+            if (error) showToast(error.message, "warning"); else { await applyAuthSession(null); showToast("Đã đăng xuất.", "success"); }
+        }
+
+        async function refreshAdminPanel() {
+            if (!supabaseClient || currentProfile?.role !== "admin") return;
+            const list = document.getElementById("adminSubmissionList");
+            list.innerHTML = '<p class="text-slate-500">Đang tải đóng góp...</p>';
+            const { data: submissions, error } = await supabaseClient.from("phone_submissions").select("id,brand,model,specs,image_url,created_at,submitted_by").eq("status", "pending").order("created_at", { ascending: false });
+            if (error) { list.textContent = `Lỗi tải đóng góp: ${error.message}`; return; }
+            if (!submissions?.length) list.innerHTML = '<p class="text-slate-500 rounded-xl bg-slate-50 dark:bg-obsidian-800 p-3">Không có đóng góp chờ duyệt.</p>';
+            else list.innerHTML = submissions.map(item => `<div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><p class="font-bold">${escapeHtml(item.brand)} ${escapeHtml(item.model)}</p><p class="text-[10px] text-slate-500">${new Date(item.created_at).toLocaleString("vi-VN")}</p></div><div class="flex gap-2"><button onclick="reviewSubmission('${item.id}','approved')" class="px-3 py-2 rounded-lg bg-emerald-600 text-white font-bold">Duyệt</button><button onclick="reviewSubmission('${item.id}','rejected')" class="px-3 py-2 rounded-lg bg-rose-600 text-white font-bold">Từ chối</button></div></div>`).join("");
+            const usersList = document.getElementById("adminUsersList");
+            const { data: users, error: usersError } = await supabaseClient.from("profiles").select("id,display_name,role").order("created_at", { ascending: false }).limit(50);
+            if (usersError) { usersList.textContent = `Lỗi tải người dùng: ${usersError.message}`; return; }
+            usersList.innerHTML = (users || []).map(user => `<div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><p class="font-bold">${escapeHtml(user.display_name || "Người dùng")}</p><p class="text-[10px] text-slate-500">${user.id === currentUser.id ? "Tài khoản hiện tại" : user.id.slice(0,8) + "…"}</p></div><div class="flex items-center gap-2"><select id="role-${user.id}" class="rounded-lg bg-slate-100 dark:bg-obsidian-800 px-2 py-2" ${user.id === currentUser.id ? "disabled" : ""}><option value="user" ${user.role === "user" ? "selected" : ""}>User</option><option value="admin" ${user.role === "admin" ? "selected" : ""}>Admin</option></select><button onclick="saveUserRole('${user.id}')" class="rounded-lg bg-brand-600 text-white px-3 py-2 font-bold" ${user.id === currentUser.id ? "disabled" : ""}>Lưu</button></div></div>`).join("") || '<p class="text-slate-500">Chưa có người dùng.</p>';
+        }
+
+        function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])); }
+
+        async function reviewSubmission(id, decision) {
+            const { error } = await supabaseClient.rpc("review_phone_submission", { p_submission_id: id, p_decision: decision });
+            if (error) { showToast(`Không thể xử lý: ${error.message}`, "warning"); return; }
+            showToast(decision === "approved" ? "Đã duyệt đóng góp." : "Đã từ chối đóng góp.", "success");
+            await refreshAdminPanel(); await loadPhonesFromStorage(); renderBrandFilters(); applyFilters();
+        }
+
+        async function saveUserRole(userId) {
+            const role = document.getElementById(`role-${userId}`).value;
+            const { error } = await supabaseClient.rpc("set_user_role", { p_user_id: userId, p_role: role });
+            if (error) { showToast(`Không thể cập nhật vai trò: ${error.message}`, "warning"); return; }
+            showToast("Đã cập nhật vai trò.", "success"); await refreshAdminPanel();
+        }
+
+        // =========================================================================
+        // MÔ PHỎNG TẢN NHIỆT CHỦ ĐỘNG (SỐ LIỆU GIẢ LẬP)
+        // =========================================================================
+        function changeCoolingModel() {
+            coolingModelKey = document.getElementById("coolingModel").value;
+            document.getElementById("coolingModelDescription").textContent = COOLING_MODELS[coolingModelKey].description;
+            updateCoolingUI();
+        }
+        function updateCoolingControls() {
+            document.getElementById("coolingLoadValue").textContent = `${document.getElementById("coolingLoad").value}%`;
+            document.getElementById("coolingFanValue").textContent = `${document.getElementById("coolingFanSpeed").value}%`;
+            updateCoolingUI();
+        }
+        function startCoolingSimulation() {
+            if (coolingTimer) clearInterval(coolingTimer);
+            coolingRunning = true;
+            coolingTimer = setInterval(tickCoolingSimulation, 1000);
+            updateCoolingUI();
+        }
+        function pauseCoolingSimulation() {
+            coolingRunning = false; if (coolingTimer) clearInterval(coolingTimer); coolingTimer = null; updateCoolingUI();
+        }
+        function resetCoolingSimulation() {
+            pauseCoolingSimulation(); coolingCpu = 34; coolingGpu = 32;
+            document.getElementById("coolingLoad").value = 65; document.getElementById("coolingFanSpeed").value = 65;
+            updateCoolingControls();
+        }
+        function tickCoolingSimulation() {
+            const load = Number(document.getElementById("coolingLoad").value) / 100;
+            const fan = Number(document.getElementById("coolingFanSpeed").value) / 100;
+            const efficiency = COOLING_MODELS[coolingModelKey].efficiency;
+            const targetCpu = 27 + load * 61 - fan * efficiency * 22;
+            const targetGpu = 26 + load * 55 - fan * efficiency * 18;
+            coolingCpu += (targetCpu - coolingCpu) * 0.12;
+            coolingGpu += (targetGpu - coolingGpu) * 0.12;
+            updateCoolingUI();
+        }
+        function updateCoolingUI() {
+            const fan = Number(document.getElementById("coolingFanSpeed")?.value || 65);
+            const rpm = Math.round(fan * 180);
+            const rotor = document.getElementById("coolingFanRotor");
+            if (rotor) { rotor.style.animationDuration = `${Math.max(0.12, 2.5 - fan * 0.023)}s`; rotor.classList.toggle("fan-paused", !coolingRunning || fan === 0); }
+            const fanState = document.getElementById("coolingFanState"); if (fanState) fanState.textContent = `FAN: ${coolingRunning && fan > 0 ? "ACTIVE" : "IDLE"}`;
+            const cpu = document.getElementById("coolingCpuTemp"); if (!cpu) return;
+            document.getElementById("coolingCpuTemp").textContent = `${coolingCpu.toFixed(1)}°C`;
+            document.getElementById("coolingGpuTemp").textContent = `${coolingGpu.toFixed(1)}°C`;
+            document.getElementById("coolingRpm").textContent = `${coolingRunning ? rpm : 0} RPM`;
+            document.getElementById("coolingStatus").textContent = !coolingRunning ? "Đang tạm dừng" : coolingCpu > 75 ? "Nhiệt cao" : coolingCpu > 60 ? "Ấm" : "Ổn định";
+            document.getElementById("coolingCpuLabel").textContent = `${coolingCpu.toFixed(1)}°C`;
+            document.getElementById("coolingGpuLabel").textContent = `${coolingGpu.toFixed(1)}°C`;
+            document.getElementById("coolingCpuBar").style.width = `${Math.min(100, Math.max(0, coolingCpu))}%`;
+            document.getElementById("coolingGpuBar").style.width = `${Math.min(100, Math.max(0, coolingGpu))}%`;
         }
 
         // =========================================================================
@@ -3179,6 +3633,7 @@
                 closeDetailModal();
                 closeCompareModal();
                 closeAddModal();
+                closeAccountModal();
                 closeScreenTest();
                 closeTouchTest();
                 stopAudioTest();
